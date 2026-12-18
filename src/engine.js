@@ -698,7 +698,7 @@ export class ScummEngine {
       sy = 66;
     }
     // Clamp inside visible scene viewport so wide bubbles never clip off left/right/top edges
-    sx = Math.max(156, Math.min(this.w - 156, sx));
+    sx = Math.max(170, Math.min(this.w - 170, sx));
     sy = Math.max(58, Math.min(this.h - 32, sy));
     this.speech.el.style.left = `${(sx / this.w) * 100}%`;
     this.speech.el.style.top = `${(sy / this.h) * 100}%`;
