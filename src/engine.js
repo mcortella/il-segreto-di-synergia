@@ -138,6 +138,10 @@ export class ScummEngine {
     this.activePop = null; // brief visual flash/stamp feedback
     this.lockerAnim = 0; // 0 = closed, 1 = fully swung open
     this.clearSpeech();
+    if (this.dialogPanel && this.verbInvPanel) {
+      this.dialogPanel.classList.add('hidden');
+      this.verbInvPanel.classList.remove('hidden');
+    }
     this.renderInventory();
     this.updateVerbButtons();
     this.updateActionLine();
@@ -279,8 +283,9 @@ export class ScummEngine {
       }
       if (this.ui.busy || this.ui.inDialog) return;
 
+      const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
       const pt = this.clientToScene(e.clientX, e.clientY);
-      const hs = this.findHotspotAt(pt.x, pt.y);
+      const hs = this.findHotspotAt(pt.x, pt.y, isTouch ? 10 : 0);
 
       if (!hs) {
         // Walk to clicked floor point
@@ -321,13 +326,13 @@ export class ScummEngine {
     };
   }
 
-  findHotspotAt(x, y) {
+  findHotspotAt(x, y, pad = 0) {
     const room = this.rooms[this.state.room];
     // Iterate reverse so foreground / topmost hotspots win
     for (let i = room.hotspots.length - 1; i >= 0; i--) {
       const hs = room.hotspots[i];
       if (hs.visible && !hs.visible(this.state)) continue;
-      if (x >= hs.x && x <= hs.x + hs.w && y >= hs.y && y <= hs.y + hs.h) {
+      if (x >= hs.x - pad && x <= hs.x + hs.w + pad && y >= hs.y - pad && y <= hs.y + hs.h + pad) {
         return hs;
       }
     }
@@ -1038,6 +1043,16 @@ export class ScummEngine {
       ctx.setLineDash([3, 3]);
       ctx.strokeRect(Math.round(hs.x) + 0.5, Math.round(hs.y) + 0.5, Math.round(hs.w) - 1, Math.round(hs.h) - 1);
       ctx.setLineDash([]);
+    } else if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !this.ui.inDialog && !this.ui.busy) {
+      // On touch devices (no mouse hover), show tiny subtle glints on key interactive hotspots
+      const pulse = 0.25 + 0.35 * Math.sin(performance.now() * 0.004);
+      ctx.fillStyle = `rgba(255, 232, 138, ${pulse})`;
+      for (const hs of room.hotspots) {
+        if (hs.visible && !hs.visible(this.state)) continue;
+        const cx = Math.round(hs.x + hs.w / 2);
+        const cy = Math.round(hs.y + hs.h / 2);
+        ctx.fillRect(cx - 1, cy - 1, 3, 3);
+      }
     }
 
     // Stamp / visual pop badge (positioned in upper band so it never collides with speech text)

@@ -27,8 +27,48 @@ const btnStart = document.getElementById('btn-start');
 const btnReplay = document.getElementById('btn-replay');
 const btnAudio = document.getElementById('btn-audio');
 const btnHint = document.getElementById('btn-hint');
+const btnFs = document.getElementById('btn-fs');
+const btnRotateFs = document.getElementById('btn-rotate-fs');
 const btnCloseHint = document.getElementById('btn-close-hint');
 const btnRestart = document.getElementById('btn-restart');
+
+const isTouchDevice = () =>
+  (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+  navigator.maxTouchPoints > 0;
+
+async function enterFullscreenLandscape() {
+  const el = document.documentElement;
+  try {
+    if (!document.fullscreenElement) {
+      if (el.requestFullscreen) {
+        await el.requestFullscreen({ navigationUI: 'hide' });
+      } else if (el.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen();
+      }
+    }
+  } catch {
+    // Fullscreen can be restricted (e.g. iOS Safari) — continue gracefully
+  }
+  try {
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock('landscape');
+    }
+  } catch {
+    // Orientation lock unsupported on iOS/desktop — user rotates physically
+  }
+}
+
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      await enterFullscreenLandscape();
+    }
+  } catch {
+    // ignore
+  }
+}
 
 const audio = new RetroAudio();
 
@@ -83,8 +123,34 @@ window.addEventListener('keydown', resumeOnce);
 btnStart.addEventListener('click', async () => {
   audio.unlock();
   audio.playClick();
+  if (isTouchDevice()) {
+    enterFullscreenLandscape();
+  }
   titleOverlay.classList.add('hidden');
   await engine.playIntro();
+});
+
+if (btnFs) {
+  btnFs.addEventListener('click', () => {
+    audio.playClick();
+    toggleFullscreen();
+  });
+}
+
+if (btnRotateFs) {
+  btnRotateFs.addEventListener('click', () => {
+    audio.unlock();
+    audio.playClick();
+    enterFullscreenLandscape();
+  });
+}
+
+document.addEventListener('fullscreenchange', () => {
+  if (btnFs) {
+    btnFs.innerHTML = document.fullscreenElement
+      ? '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" style="display:block"><path d="M4 1v3H1M11 4H8V1M8 11V8h3M1 8h3v3"/></svg>'
+      : '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" style="display:block"><path d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8"/></svg>';
+  }
 });
 
 btnReplay.addEventListener('click', async () => {
