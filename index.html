@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Il Segreto di Synergia S.p.A. — Il Deploy del Venerdì</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.cdnfonts.com/css/karma-future" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <div id="stage-frame">
+      <!-- Main crisp pixel-art canvas (640x256 scene + overlays) -->
+      <canvas id="scene-canvas" width="640" height="256"></canvas>
+
+      <!-- Floating speech text layer rendered cleanly over pixel art -->
+      <div id="speech-layer"></div>
+
+      <!-- Hotspot subtle cursor label (optional small HUD badge top-left) -->
+      <div id="room-banner"></div>
+
+      <!-- Top-right retro utility controls -->
+      <div id="hud-controls">
+        <button id="btn-audio" class="hud-btn" title="Attiva/Disattiva Audio">AUDIO: ON</button>
+        <button id="btn-hint" class="hud-btn" title="Suggerimento">AIUTO</button>
+        <button id="btn-restart" class="hud-btn" title="Ricomincia">RESET</button>
+      </div>
+
+      <!-- Title Overlay -->
+      <div id="title-overlay" class="overlay-screen">
+        <div class="title-card">
+          <div class="title-kicker">SYNERGIA CONSULTING S.p.A. PRESENTA</div>
+          <h1 class="title-main">IL SEGRETO DI<br /><span>SYNERGIA S.p.A.</span></h1>
+          <div class="title-sub">Capitolo 1: Il Deploy del Venerdì</div>
+          <p class="title-tagline">
+            Venerdì, ore 17:48. Il cliente vuole andare in produzione entro le 18:00.<br />
+            L'unico che sapeva la password è scappato in Nepal.
+          </p>
+          <button id="btn-start" class="scumm-cta">▶ INIZIA AVVENTURA</button>
+          <div class="title-credits">Punta &amp; Clicca • Stile SCUMM • Pixel Art</div>
+        </div>
+      </div>
+
+      <!-- Ending Overlay -->
+      <div id="ending-overlay" class="overlay-screen hidden">
+        <div class="title-card ending-card">
+          <div class="title-kicker">CAPITOLO 1 COMPLETATO!</div>
+          <h2 class="title-main">DEPLOY<br /><span>RIUSCITO!</span></h2>
+          <div id="ending-story" class="ending-copy"></div>
+          <div id="ending-stats" class="ending-stats"></div>
+          <button id="btn-replay" class="scumm-cta">↻ GIOCA DI NUOVO</button>
+        </div>
+      </div>
+
+      <!-- Hint Modal -->
+      <div id="hint-overlay" class="overlay-screen hidden">
+        <div class="hint-card">
+          <div class="hint-header">
+            <span>TICKET DI SUPPORTO #404 — CONSIGLIO SENIOR</span>
+            <button id="btn-close-hint" class="hud-btn">✕</button>
+          </div>
+          <p id="hint-text"></p>
+        </div>
+      </div>
+
+      <!-- Classic SCUMM Bottom Interface Bar (640x104 equivalent scaled) -->
+      <div id="scumm-bar">
+        <div id="action-line">Vai a</div>
+
+        <!-- Dialogue Choices Mode replaces verbs+inventory like Monkey Island 2 -->
+        <div id="dialog-panel" class="hidden"></div>
+
+        <!-- Standard Verbs + Inventory Mode -->
+        <div id="verb-inv-panel">
+          <div id="verb-grid">
+            <button class="verb-btn" data-verb="dai">Dai</button>
+            <button class="verb-btn" data-verb="apri">Apri</button>
+            <button class="verb-btn" data-verb="chiudi">Chiudi</button>
+            <button class="verb-btn" data-verb="prendi">Prendi</button>
+            <button class="verb-btn" data-verb="esamina">Esamina</button>
+            <button class="verb-btn" data-verb="parla">Parla</button>
+            <button class="verb-btn" data-verb="usa">Usa</button>
+            <button class="verb-btn" data-verb="spingi">Spingi</button>
+            <button class="verb-btn" data-verb="tira">Tira</button>
+          </div>
+
+          <div id="inventory-wrap">
+            <button id="inv-up" class="inv-arrow" title="Scorri su">▲</button>
+            <div id="inventory-grid"></div>
+            <button id="inv-down" class="inv-arrow" title="Scorri giù">▼</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
